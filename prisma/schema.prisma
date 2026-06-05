@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  clerkId   String?  @unique
+  
+  // Perfil
+  age       Int?
+  occupation String?
+  education  String?
+  
+  // Autoavaliação (1 a 10) e Prime Version
+  discipline Int @default(1)
+  energy     Int @default(1)
+  organization Int @default(1)
+  focus      Int @default(1)
+  health     Int @default(1)
+  consistency Int @default(1)
+  
+  // Gamificação
+  xp         Int @default(0)
+  level      Int @default(1)
+  streak     Int @default(0)
+  primeVersion Float @default(0.0) // 0 a 100%
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  habits     Habit[]
+  logs       DailyLog[]
+  goals      Goal[]
+}
+
+model Habit {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title       String
+  description String?
+  xpReward    Int      @default(10)
+  frequency   String   // "daily", "weekly"
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  logs        HabitLog[]
+}
+
+model HabitLog {
+  id        String   @id @default(cuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  completedAt DateTime @default(now())
+}
+
+model DailyLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  date      DateTime @default(now())
+  summary   String?
+  xpGained  Int      @default(0)
+  
+  createdAt DateTime @default(now())
+}
+
+model Goal {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title     String
+  type      String   // "short", "medium", "long"
+  status    String   @default("active") // "active", "completed"
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
